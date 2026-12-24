@@ -50,7 +50,7 @@
     .pill-code { background: #fffbeb; border: 1px solid #fde68a; color: #78350f; font-family: monospace; font-weight: 800; padding: 4px 8px; border-radius: 6px; }
     .cta-row { margin-left: auto; display: flex; gap: 6px; }
     .btn-share { background: #0f172a; color: #fff; border: none; padding: 6px 9px; border-radius: 6px; font-weight: 700; font-size: 11.5px; cursor: pointer; }
-    .btn-dir { background: #2563eb; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-weight: 700; font-size: 11.5px; cursor: pointer; }
+    .btn-dir { background: #2563eb; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-weight: 700; font-size: 11.5px; cursor: pointer; text-decoration: none; display: inline-block; }
     .c-foot { margin-top: 10px; padding-top: 8px; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
     .note { color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 45%; }
     .btn-clean { background: #f8fafc; border: 1px solid #cbd5e1; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
@@ -143,7 +143,7 @@
   </div>
 
   <script>
-    var STORAGE_KEY = "pop_a_squat_clean_v1";
+    var STORAGE_KEY = "pop_a_squat_clean_v2";
     var soundOn = true;
     var userCoords = null;
     var expandedId = null;
@@ -232,6 +232,12 @@
       return m >= 1000 ? (m / 1000).toFixed(1) + " km" : m + " m";
     }
 
+    function getMapUrl(s) {
+      var dest = !s.noCoords ? (s.lat + "," + s.lng) : (s.address + ", Gravenhurst, ON");
+      var q = new URLSearchParams({ api: "1", destination: dest, travelmode: "walking" });
+      return ["https:/", "google.com", "maps", "dir", ""].join("/") + "?" + q.toString();
+    }
+
     function getList() {
       var freeOnly = document.getElementById("free-only").checked;
       return spots.map(function(s) {
@@ -275,15 +281,15 @@
         out += '<span class="pill">' + esc(s.access) + '</span>';
         out += '<span class="pill-code">🔑 ' + esc(s.code) + '</span>';
         out += '<div class="cta-row">';
-        out += '<button class="btn-share" onclick="shareSpot(' + s.id + ')">Share 📤</button>';
-        out += '<button class="btn-dir" onclick="openDir(' + s.id + ')">Directions ↗</button>';
+        out += '<button type="button" class="btn-share" onclick="shareSpot(' + s.id + ')">Share 📤</button>';
+        out += '<a class="btn-dir" href="' + getMapUrl(s) + '" target="_blank" rel="noopener">Directions ↗</a>';
         out += '</div></div>';
 
         var lastNote = (s.reviews && s.reviews[0]) ? '"' + esc(s.reviews[0].note) + '"' : "No reviews yet";
         out += '<div class="c-foot"><span class="note">' + lastNote + '</span>';
         out += '<div style="display:flex;gap:8px;align-items:center;">';
-        out += '<button class="btn-clean ' + (s.clean ? 'done' : '') + '" onclick="reqClean(' + s.id + ')">' + (s.clean ? '🧹 Dispatched' : '🧹 Cleanup') + '</button>';
-        out += '<button class="btn-rev" onclick="toggleExp(' + s.id + ')">' + (isExp ? 'Hide ▲' : 'Reviews ▼') + '</button>';
+        out += '<button type="button" class="btn-clean ' + (s.clean ? 'done' : '') + '" onclick="reqClean(' + s.id + ')">' + (s.clean ? '🧹 Dispatched' : '🧹 Cleanup') + '</button>';
+        out += '<button type="button" class="btn-rev" onclick="toggleExp(' + s.id + ')">' + (isExp ? 'Hide ▲' : 'Reviews ▼') + '</button>';
         out += '</div></div>';
 
         if (isExp) {
@@ -304,19 +310,11 @@
         if ((i + 1) % 3 === 0) {
           var ad = ADS[Math.floor(i / 3) % ADS.length];
           out += '<div class="ad"><div><span class="ad-tag">' + ad.tag + '</span><div class="ad-t">' + ad.t + '</div><div class="ad-c">' + ad.c + '</div></div>';
-          out += '<button class="ad-b" onclick="showToast(\'🤡 Sponsored link clicked!\')">' + ad.b + '</button></div>';
+          out += '<button type="button" class="ad-b" onclick="showToast(\'🤡 Sponsored link clicked!\')">' + ad.b + '</button></div>';
         }
       }
 
       document.getElementById("spots-list").innerHTML = out;
-    }
-
-    function openDir(id) {
-      var s = spots.find(function(x) { return x.id === id; });
-      if (!s) return;
-      var dest = !s.noCoords ? (s.lat + "," + s.lng) : (s.address + ", Gravenhurst, ON");
-      var url = "https://google.com" + encodeURIComponent(dest) + "&travelmode=walking";
-      window.open(url, "_blank");
     }
 
     function shareSpot(id) {
@@ -391,9 +389,9 @@
       html += '<div><div style="font-size:11px;font-weight:800;color:#e11d48;">CLOSEST SPOT • ' + best.walk + ' MIN (' + fmtDist(best.dist) + ')</div>';
       html += '<div style="font-size:17px;font-weight:800;">' + esc(best.name) + '</div>';
       html += '<div class="s-addr">' + esc(best.address) + '</div></div>';
-      html += '<button onclick="document.getElementById(\'sos-box\').innerHTML=\'\'" style="border:none;background:none;font-size:16px;cursor:pointer;">✕</button></div>';
+      html += '<button type="button" onclick="document.getElementById(\'sos-box\').innerHTML=\'\'" style="border:none;background:none;font-size:16px;cursor:pointer;">✕</button></div>';
       html += '<div class="where" style="background:#fff;border-left-color:#e11d48;"><strong>Where to go:</strong> ' + esc(best.directions) + '</div>';
-      html += '<div class="pills"><span class="pill-code">🔑 ' + esc(best.code) + '</span><div class="cta-row"><button class="btn-dir" style="background:#e11d48;" onclick="openDir(' + best.id + ')">Start Directions ↗</button></div></div></div>';
+      html += '<div class="pills"><span class="pill-code">🔑 ' + esc(best.code) + '</span><div class="cta-row"><a class="btn-dir" style="background:#e11d48;" href="' + getMapUrl(best) + '" target="_blank" rel="noopener">Start Directions ↗</a></div></div></div>';
       document.getElementById("sos-box").innerHTML = html;
     }
 
