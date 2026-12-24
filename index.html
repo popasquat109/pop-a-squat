@@ -15,7 +15,6 @@
     }
     .container { max-width: 600px; margin: 0 auto; }
 
-    /* Header */
     header {
       background: #0f172a;
       color: #ffffff;
@@ -71,7 +70,6 @@
 
     main { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
 
-    /* Shared Spot Imported Banner */
     .shared-banner {
       background: #ecfdf5;
       border: 2px solid #10b981;
@@ -86,7 +84,6 @@
     }
     .shared-banner strong { display: block; font-size: 14px; }
 
-    /* Bylaw Officer Proximity Radar */
     .radar-card {
       background: #090d16;
       color: #e2e8f0;
@@ -192,7 +189,6 @@
     }
     .btn-radar-ping:hover { background: #334155; color: #fff; }
 
-    /* Fake Ad Banners */
     .ad-banner {
       background: #fffbeb;
       border: 1px solid #fde68a;
@@ -230,7 +226,6 @@
     }
     .ad-cta:hover { background: #334155; }
 
-    /* Sticky Bottom Ad */
     .sticky-ad {
       position: fixed;
       bottom: 0;
@@ -266,7 +261,6 @@
       white-space: nowrap;
     }
 
-    /* SOS Button */
     .btn-sos {
       width: 100%;
       background: #e11d48;
@@ -285,7 +279,6 @@
     }
     .btn-sos:hover { background: #be123c; }
 
-    /* SOS Banner */
     .sos-banner {
       background: #fff1f2;
       border: 2px solid #e11d48;
@@ -297,7 +290,6 @@
     .sos-title { font-size: 18px; font-weight: 800; margin-top: 2px; }
     .sos-close { background: none; border: none; font-size: 16px; font-weight: bold; color: #64748b; cursor: pointer; }
 
-    /* Filter Bar */
     .filter-bar {
       background: #fff;
       padding: 12px 16px;
@@ -311,7 +303,6 @@
     }
     .filter-bar label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 
-    /* Cards */
     .card {
       background: #fff;
       border-radius: 16px;
@@ -345,7 +336,6 @@
     .rating-score { color: #f59e0b; font-weight: 800; font-size: 14px; }
     .rating-count { font-size: 11px; color: #94a3b8; }
 
-    /* Where to Go Box */
     .where-to-go {
       margin-top: 10px;
       background: #f8fafc;
@@ -356,7 +346,6 @@
       color: #1e293b;
     }
 
-    /* Pills */
     .pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; font-size: 12px; }
     .pill-access { background: #f1f5f9; color: #1e293b; font-weight: 700; padding: 4px 10px; border-radius: 6px; }
     .pill-code {
@@ -393,7 +382,6 @@
     }
     .map-btn:hover { background: #1d4ed8; }
 
-    /* Card Footer */
     .card-footer {
       margin-top: 12px;
       padding-top: 10px;
@@ -424,7 +412,6 @@
     }
     .btn-toggle { background: none; border: none; color: #e11d48; font-weight: 800; cursor: pointer; font-size: 12px; }
 
-    /* Expanded Review Section */
     .expanded-section { margin-top: 14px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
     .review-form { background: #f8fafc; padding: 12px; border-radius: 12px; display: flex; flex-direction: column; gap: 10px; }
     .form-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: #475569; }
@@ -456,7 +443,6 @@
     .review-time { color: #94a3b8; font-weight: 400; }
     .review-text { color: #475569; margin-top: 4px; }
 
-    /* Toast Notification */
     .toast {
       position: fixed;
       bottom: 68px;
@@ -476,7 +462,6 @@
     }
     .toast.show { display: block; }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -512,10 +497,6 @@
       font-size: 14px;
       cursor: pointer;
     }
-    .btn-save:disabled {
-      opacity: 0.6;
-      cursor: wait;
-    }
   </style>
 </head>
 <body>
@@ -535,7 +516,6 @@
     <main>
       <div id="shared-notice"></div>
 
-      <!-- Bylaw Officer Proximity Radar -->
       <div class="radar-card" id="radar-card">
         <div class="radar-scope">
           <div class="radar-sweep"></div>
@@ -570,7 +550,6 @@
     </main>
   </div>
 
-  <!-- Sticky Bottom Fake Ad Banner -->
   <div class="sticky-ad" id="sticky-ad">
     <div class="sticky-ad-inner">
       <div class="sticky-ad-text">
@@ -582,7 +561,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- Add Spot Modal -->
   <div class="modal-backdrop" id="add-modal">
     <form class="modal" onsubmit="handleAddSpot(event)">
       <div class="modal-header">
@@ -627,88 +605,87 @@
 
       <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600;">
         <input type="checkbox" id="new-use-gps" checked />
-        Pin to my current GPS location (uncheck to look up street address)
+        Pin to my current GPS location
       </label>
 
-      <button type="submit" id="btn-save-spot" class="btn-save">Save &amp; Copy Share Link</button>
+      <button type="submit" class="btn-save">Save &amp; Copy Share Link</button>
     </form>
   </div>
 
   <script>
-    const STORAGE_KEY = "pop_a_squat_all_satire_v11";
+    const STORAGE_KEY = "pop_a_squat_all_satire_v12";
     let soundEnabled = true;
     let newlyImportedId = null;
 
     function playSound(type) {
       if (!soundEnabled) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
 
-        if (type === "siren") {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(620, ctx.currentTime);
-          osc.frequency.linearRampToValueAtTime(920, ctx.currentTime + 0.18);
-          osc.frequency.linearRampToValueAtTime(620, ctx.currentTime + 0.36);
-          osc.frequency.linearRampToValueAtTime(920, ctx.currentTime + 0.54);
-          gain.gain.setValueAtTime(0.14, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.6);
-        } else if (type === "radar") {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(880, ctx.currentTime);
-          osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.1);
-          osc.frequency.setValueAtTime(880, ctx.currentTime + 0.2);
-          gain.gain.setValueAtTime(0.16, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.45);
-        } else if (type === "flush") {
-          const bufferSize = ctx.sampleRate * 0.7;
-          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-          const data = buffer.getChannelData(0);
-          for (let i = 0; i < bufferSize; i++) {
-            data[i] = Math.random() * 2 - 1;
-          }
-          const noise = ctx.createBufferSource();
-          noise.buffer = buffer;
-
-          const filter = ctx.createBiquadFilter();
-          filter.type = "bandpass";
-          filter.frequency.setValueAtTime(900, ctx.currentTime);
-          filter.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + 0.65);
-
-          const gain = ctx.createGain();
-          gain.gain.setValueAtTime(0.18, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
-
-          noise.connect(filter);
-          filter.connect(gain);
-          gain.connect(ctx.destination);
-          noise.start();
-        } else if (type === "cleanup") {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
-          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.12);
-          gain.gain.setValueAtTime(0.15, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.35);
+      if (type === "siren") {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(620, ctx.currentTime);
+        osc.frequency.linearRampToValueAtTime(920, ctx.currentTime + 0.18);
+        osc.frequency.linearRampToValueAtTime(620, ctx.currentTime + 0.36);
+        osc.frequency.linearRampToValueAtTime(920, ctx.currentTime + 0.54);
+        gain.gain.setValueAtTime(0.14, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.6);
+      } else if (type === "radar") {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.1);
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.2);
+        gain.gain.setValueAtTime(0.16, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } else if (type === "flush") {
+        const bufferSize = ctx.sampleRate * 0.7;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
         }
-      } catch (e) {}
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(900, ctx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + 0.65);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start();
+      } else if (type === "cleanup") {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      }
     }
 
     function toggleSound() {
@@ -742,38 +719,46 @@
     }
 
     function decodeSpotPayload(encoded) {
-      try {
-        const json = decodeURIComponent(escape(atob(encoded)));
-        const data = JSON.parse(json);
-        if (!data.n || !data.a) return null;
-        return {
-          id: Date.now(),
-          name: data.n,
-          address: data.a,
-          directions: data.d || "",
-          access: data.ac || "Free",
-          doorCode: data.c || "None",
-          status: data.s || "Open",
-          lat: data.lat || 44.918,
-          lng: data.lng || -79.374,
-          customAddressOnly: data.ca === 1,
-          fallbackMeters: 150,
-          cleanupRequested: false,
-          cleanliness: 5.0,
-          isSharedImport: true,
-          amenities: Array.isArray(data.am) ? data.am : [],
-          reviews: [
-            { user: "Shared via Link", rating: 5, note: "Sent directly from a friend's Pop a Squat directory.", time: "Just now" }
-          ]
-        };
-      } catch (e) {
-        return null;
-      }
+      const json = decodeURIComponent(escape(atob(encoded)));
+      const data = JSON.parse(json);
+      if (!data.n || !data.a) return null;
+      return {
+        id: Date.now(),
+        name: data.n,
+        address: data.a,
+        directions: data.d || "",
+        access: data.ac || "Free",
+        doorCode: data.c || "None",
+        status: data.s || "Open",
+        lat: data.lat || 44.918,
+        lng: data.lng || -79.374,
+        customAddressOnly: data.ca === 1,
+        fallbackMeters: 150,
+        cleanupRequested: false,
+        cleanliness: 5.0,
+        isSharedImport: true,
+        amenities: Array.isArray(data.am) ? data.am : [],
+        reviews: [
+          { user: "Shared via Link", rating: 5, note: "Sent directly from a friend's Pop a Squat directory.", time: "Just now" }
+        ]
+      };
     }
 
     function buildShareUrl(spot) {
       const baseUrl = window.location.href.split("?")[0].split("#")[0];
       return baseUrl + "?spot=" + encodeURIComponent(encodeSpotPayload(spot));
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(successMsg);
     }
 
     function copyTextToClipboard(text, successMsg) {
@@ -784,22 +769,6 @@
       } else {
         fallbackCopy(text, successMsg);
       }
-    }
-
-    function fallbackCopy(text, successMsg) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand("copy");
-        showToast(successMsg);
-      } catch (e) {
-        prompt("Copy this link to share:", text);
-      }
-      document.body.removeChild(ta);
     }
 
     function shareSpot(id) {
@@ -1097,17 +1066,16 @@
     ];
 
     function loadSpots() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) return JSON.parse(saved);
-      } catch (e) {}
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
       return DEFAULT_SPOTS;
     }
 
     function saveSpots() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(spots));
-      } catch (e) {}
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(spots));
     }
 
     let spots = loadSpots();
@@ -1115,42 +1083,40 @@
     let expandedId = null;
 
     function checkIncomingSharedSpot() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const encoded = params.get("spot");
-        if (!encoded) return;
+      const params = new URLSearchParams(window.location.search);
+      const encoded = params.get("spot");
+      if (!encoded) return;
 
-        const imported = decodeSpotPayload(encoded);
-        if (!imported) return;
+      const imported = decodeSpotPayload(encoded);
+      if (!imported) return;
 
-        const exists = spots.find(
-          s => s.name.toLowerCase() === imported.name.toLowerCase() &&
-               s.address.toLowerCase() === imported.address.toLowerCase()
-        );
+      const exists = spots.find(
+        s => s.name.toLowerCase() === imported.name.toLowerCase() &&
+             s.address.toLowerCase() === imported.address.toLowerCase()
+      );
 
-        if (exists) {
-          newlyImportedId = exists.id;
-        } else {
-          spots.unshift(imported);
-          newlyImportedId = imported.id;
-          saveSpots();
-        }
+      if (exists) {
+        newlyImportedId = exists.id;
+      } else {
+        spots.unshift(imported);
+        newlyImportedId = imported.id;
+        saveSpots();
+      }
 
-        if (window.history && window.history.replaceState) {
-          window.history.replaceState({}, document.title, window.location.pathname);
-        }
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
 
-        const notice = document.getElementById("shared-notice");
-        notice.innerHTML = `
-          <div class="shared-banner">
-            <div>
-              <strong>📥 Shared Spot Imported!</strong>
-              "${escapeHTML(imported.name)}" was added to your list.
-            </div>
-            <button type="button" class="sos-close" onclick="document.getElementById('shared-notice').innerHTML=''">✕</button>
+      const notice = document.getElementById("shared-notice");
+      notice.innerHTML = `
+        <div class="shared-banner">
+          <div>
+            <strong>📥 Shared Spot Imported!</strong>
+            "${escapeHTML(imported.name)}" was added to your list.
           </div>
-        `;
-      } catch (e) {}
+          <button type="button" class="sos-close" onclick="document.getElementById('shared-notice').innerHTML=''">✕</button>
+        </div>
+      `;
     }
 
     function getDistanceMeters(lat1, lon1, lat2, lon2) {
@@ -1413,16 +1379,47 @@
     function openModal() { document.getElementById("add-modal").classList.add("active"); }
     function closeModal() { document.getElementById("add-modal").classList.remove("active"); }
 
-    async function geocodeAddress(addressText) {
-      try {
-        const query = addressText.toLowerCase().includes("gravenhurst")
-          ? addressText
-          : `${addressText}, Gravenhurst, ON, Canada`;
-        const host = ["https:/", "nominatim.openstreetmap.org", "search"].join("/");
-        const params = new URLSearchParams({ format: "json", limit: "1", q: query });
-        const res = await fetch(host + "?" + params.toString(), { headers: { "Accept": "application/json" } });
-        const data = await res.json();
-        if (data && data[0]) {
-          return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
-        }
-      } catch (
+    function handleAddSpot(e) {
+      e.preventDefault();
+      const name = document.getElementById("new-name").value.trim();
+      const address = document.getElementById("new-address").value.trim();
+      const directions = document.getElementById("new-directions").value.trim();
+      if (!name || !address || !directions) return;
+
+      const access = document.getElementById("new-access").value;
+      const doorCode = document.getElementById("new-code").value.trim() || "None";
+      const accessible = document.getElementById("new-accessible").checked;
+      const useGps = document.getElementById("new-use-gps").checked;
+
+      const lat = (useGps && userCoords) ? userCoords.lat : 44.918;
+      const lng = (useGps && userCoords) ? userCoords.lng : -79.374;
+      const customAddressOnly = !(useGps && userCoords);
+
+      playSound("flush");
+
+      const amenities = [];
+      if (accessible) amenities.push("Accessible");
+
+      const createdSpot = {
+        id: Date.now(),
+        name,
+        address,
+        directions,
+        lat,
+        lng,
+        customAddressOnly,
+        fallbackMeters: 150,
+        access,
+        doorCode,
+        status: "Open",
+        cleanupRequested: false,
+        cleanliness: 5.0,
+        amenities,
+        reviews: []
+      };
+
+      spots.unshift(createdSpot);
+      newlyImportedId = createdSpot.id;
+      saveSpots();
+
+      e.target.
