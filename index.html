@@ -496,6 +496,10 @@
       font-size: 14px;
       cursor: pointer;
     }
+    .btn-save:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
   </style>
 </head>
 <body>
@@ -503,7 +507,7 @@
     <header>
       <div>
         <h1>🚽 Pop a Squat</h1>
-        <p id="gps-status">Gravenhurst, ON • Locating...</p>
+        <p id="gps-status">Gravenhurst, ON • Acquiring GPS...</p>
       </div>
       <div class="header-actions">
         <button class="btn-sound" id="sound-toggle" onclick="toggleSound()">🔊 SFX On</button>
@@ -606,15 +610,15 @@
 
       <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600;">
         <input type="checkbox" id="new-use-gps" checked />
-        Pin to my current GPS location
+        Pin to my current GPS location (uncheck to look up street address)
       </label>
 
-      <button type="submit" class="btn-save">Save &amp; Copy Share Link</button>
+      <button type="submit" id="btn-save-spot" class="btn-save">Save &amp; Copy Share Link</button>
     </form>
   </div>
 
   <script>
-    const STORAGE_KEY = "pop_a_squat_all_satire_v8";
+    const STORAGE_KEY = "pop_a_squat_all_satire_v9";
     let soundEnabled = true;
     let newlyImportedId = null;
 
@@ -1396,38 +1400,20 @@
     function openModal() { document.getElementById("add-modal").classList.add("active"); }
     function closeModal() { document.getElementById("add-modal").classList.remove("active"); }
 
-    function handleAddSpot(e) {
-      e.preventDefault();
-      playSound("flush");
-      const name = document.getElementById("new-name").value.trim();
-      const address = document.getElementById("new-address").value.trim();
-      const directions = document.getElementById("new-directions").value.trim();
-      if (!name || !address || !directions) return;
+    // Looks up coordinates for typed street addresses via OpenStreetMap Nominatim
+    async function geocodeAddress(addressText) {
+      try {
+        const query = addressText.toLowerCase().includes("gravenhurst")
+          ? addressText
+          : `${addressText}, Gravenhurst, ON, Canada`;
+        const url = `https://openstreetmap.org{encodeURIComponent(query)}`;
+        const res = await fetch(url, { headers: { "Accept": "application/json" } });
+        const data = await res.json();
+        if (data && data[0]) {
+          return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon), geocoded: true };
+        }
+      } catch (e) {}
+      return null;
+    }
 
-      const access = document.getElementById("new-access").value;
-      const doorCode = document.getElementById("new-code").value.trim() || "None";
-      const accessible = document.getElementById("new-accessible").checked;
-      const useGps = document.getElementById("new-use-gps").checked;
-
-      const amenities = [];
-      if (accessible) amenities.push("Accessible");
-
-      const createdSpot = {
-        id: Date.now(),
-        name,
-        address,
-        directions,
-        lat: (useGps && userCoords) ? userCoords.lat : 44.918,
-        lng: (useGps && userCoords) ? userCoords.lng : -79.374,
-        customAddressOnly: !(useGps && userCoords),
-        fallbackMeters: 150,
-        access,
-        doorCode,
-        status: "Open",
-        cleanupRequested: false,
-        cleanliness: 5.0,
-        amenities,
-        reviews: []
-      };
-
-      spots.unshift(createdSpot);
+    async function handleAdd
