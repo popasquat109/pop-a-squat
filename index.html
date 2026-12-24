@@ -635,7 +635,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "pop_a_squat_all_satire_v10";
+    const STORAGE_KEY = "pop_a_squat_all_satire_v11";
     let soundEnabled = true;
     let newlyImportedId = null;
 
@@ -1425,8 +1425,4 @@
         if (data && data[0]) {
           return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
         }
-      } catch (e) {}
-      return null;
-    }
-
-    async function handleAddSpot(e
+      } catch (
