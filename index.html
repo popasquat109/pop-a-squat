@@ -232,10 +232,10 @@
       return m >= 1000 ? (m / 1000).toFixed(1) + " km" : m + " m";
     }
 
-    function getMapUrl(s) {
-      var dest = !s.noCoords ? (s.lat + "," + s.lng) : (s.address + ", Gravenhurst, ON");
-      var q = new URLSearchParams({ api: "1", destination: dest, travelmode: "walking" });
-      return ["https:/", "google.com", "maps", "dir", ""].join("/") + "?" + q.toString();
+       function getMapUrl(s) {
+      var dest = !s.noCoords ? (s.lat + "," + s.lng) : encodeURIComponent(s.address + ", Gravenhurst, ON");
+      var path = ["https:/", "google.com", "maps", "dir", ""].join("/");
+      return path + "?api=1&destination=" + dest + "&travelmode=walking";
     }
 
     function getList() {
