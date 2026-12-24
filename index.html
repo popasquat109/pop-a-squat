@@ -1379,7 +1379,7 @@
     function openModal() { document.getElementById("add-modal").classList.add("active"); }
     function closeModal() { document.getElementById("add-modal").classList.remove("active"); }
 
-    function handleAddSpot(e) {
+        function handleAddSpot(e) {
       e.preventDefault();
       const name = document.getElementById("new-name").value.trim();
       const address = document.getElementById("new-address").value.trim();
@@ -1402,19 +1402,19 @@
 
       const createdSpot = {
         id: Date.now(),
-        name,
-        address,
-        directions,
-        lat,
-        lng,
-        customAddressOnly,
+        name: name,
+        address: address,
+        directions: directions,
+        lat: lat,
+        lng: lng,
+        customAddressOnly: customAddressOnly,
         fallbackMeters: 150,
-        access,
-        doorCode,
+        access: access,
+        doorCode: doorCode,
         status: "Open",
         cleanupRequested: false,
         cleanliness: 5.0,
-        amenities,
+        amenities: amenities,
         reviews: []
       };
 
@@ -1422,4 +1422,62 @@
       newlyImportedId = createdSpot.id;
       saveSpots();
 
-      e.target.
+      document.getElementById("new-name").value = "";
+      document.getElementById("new-address").value = "";
+      document.getElementById("new-directions").value = "";
+      document.getElementById("new-code").value = "";
+      document.getElementById("new-accessible").checked = false;
+      document.getElementById("new-use-gps").checked = true;
+      closeModal();
+      renderSpots();
+
+      const shareUrl = buildShareUrl(createdSpot);
+      copyTextToClipboard(shareUrl, "✅ Spot saved & shareable link copied!");
+    }
+
+    function requestLiveGPS() {
+      const statusEl = document.getElementById("gps-status");
+      const btnEl = document.getElementById("btn-gps");
+
+      if (!navigator.geolocation) {
+        statusEl.textContent = "Gravenhurst, ON • GPS Unsupported";
+        showToast("Browser does not support geolocation.");
+        return;
+      }
+
+      statusEl.textContent = "Gravenhurst, ON • Requesting GPS...";
+      btnEl.textContent = "⏳ Locating...";
+
+      navigator.geolocation.getCurrentPosition(
+        function(pos) {
+          userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          statusEl.textContent = "Gravenhurst, ON • Live GPS Active ✓";
+          btnEl.textContent = "📍 GPS On";
+          btnEl.classList.add("active");
+          renderSpots();
+          showToast("📍 Live GPS location locked!");
+        },
+        function(err) {
+          btnEl.textContent = "📍 Enable GPS";
+          btnEl.classList.remove("active");
+          if (err.code === 1) {
+            statusEl.textContent = "Gravenhurst, ON • Permission Denied";
+            showToast("⚠️ Location blocked! Allow Location in browser settings, then tap Enable GPS.");
+          } else if (err.code === 3) {
+            statusEl.textContent = "Gravenhurst, ON • GPS Timed Out";
+            showToast("⏱️ GPS timed out. Tap Enable GPS to try again.");
+          } else {
+            statusEl.textContent = "Gravenhurst, ON • Location Unavailable";
+            showToast("⚠️ Could not get GPS signal. Tap Enable GPS to retry.");
+          }
+        },
+        { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 }
+      );
+    }
+
+    checkIncomingSharedSpot();
+    renderSpots();
+    requestLiveGPS();
+  </script>
+</body>
+</html>
