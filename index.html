@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pop a Squat — Gravenhurst Emergency Restroom Finder</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      line-height: 1.4;
+      padding-bottom: 84px;
+    }
+    .container { max-width: 600px; margin: 0 auto; }
+
+    /* Header */
+    header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    header h1 { font-size: 20px; font-weight: 800; }
+    header p { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .btn-sound {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-add {
+      background: #e11d48;
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-add:hover { background: #be123c; }
+
+    main { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+
+    /* Shared Spot Imported Banner */
+    .shared-banner {
+      background: #ecfdf5;
+      border: 2px solid #10b981;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #065f46;
+    }
+    .shared-banner strong { display: block; font-size: 14px; }
+
+    /* Bylaw Officer Proximity Radar */
+    .radar-card {
+      background: #090d16;
+      color: #e2e8f0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      border: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+      transition: border-color 0.3s, background-color 0.3s;
+    }
+    .radar-card.danger {
+      border-color: #ef4444;
+      background: #1f090d;
+    }
+    .radar-scope {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16,185,129,0.2) 0%, rgba(6,78,59,0.05) 70%);
+      border: 2px solid #10b981;
+      position: relative;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .radar-card.danger .radar-scope {
+      border-color: #ef4444;
+      background: radial-gradient(circle, rgba(239,68,68,0.25) 0%, rgba(127,29,29,0.05) 70%);
+    }
+    .radar-scope::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 1px dashed rgba(16,185,129,0.35);
+    }
+    .radar-card.danger .radar-scope::before {
+      border-color: rgba(239,68,68,0.4);
+    }
+    .radar-sweep {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 50%;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(16,185,129,0), #10b981);
+      transform-origin: 0% 50%;
+      animation: sweep 2.4s linear infinite;
+    }
+    .radar-card.danger .radar-sweep {
+      background: linear-gradient(90deg, rgba(239,68,68,0), #ef4444);
+      animation-duration: 1.1s;
+    }
+    .radar-blip {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      top: 16px;
+      right: 18px;
+      box-shadow: 0 0 8px #10b981;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+    .radar-card.danger .radar-blip {
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+      top: 26px;
+      right: 26px;
+    }
+    @keyframes sweep {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.85); opacity: 0.7; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+    .radar-info { flex: 1; min-width: 0; }
+    .radar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #10b981;
+    }
+    .radar-card.danger .radar-header { color: #f87171; }
+    .radar-status { font-size: 14px; font-weight: 800; color: #fff; margin-top: 2px; }
+    .radar-sub { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
+    .btn-radar-ping {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-radar-ping:hover { background: #334155; color: #fff; }
+
+    /* Fake Ad Banners */
+    .ad-banner {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .ad-tag {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #92400e;
+      background: #fef3c7;
+      padding: 2px 6px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 3px;
+    }
+    .ad-title { font-size: 13.5px; font-weight: 800; color: #1e293b; }
+    .ad-copy { font-size: 11.5px; color: #475569; margin-top: 1px; }
+    .ad-cta {
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .ad-cta:hover { background: #334155; }
+
+    /* Sticky Bottom Ad */
+    .sticky-ad {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #1e293b;
+      color: #f8fafc;
+      border-top: 2px solid #f59e0b;
+      padding: 10px 16px;
+      z-index: 30;
+      display: flex;
+      justify-content: center;
+    }
+    .sticky-ad-inner {
+      max-width: 600px;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .sticky-ad-text { font-size: 12px; }
+    .sticky-ad-text strong { color: #fbbf24; }
+    .sticky-ad-btn {
+      background: #f59e0b;
+      color: #0f172a;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* SOS Button */
+    .btn-sos {
+      width: 100%;
+      background: #e11d48;
+      color: #fff;
+      border: none;
+      padding: 18px;
+      border-radius: 16px;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .btn-sos:hover { background: #be123c; }
+
+    /* SOS Banner */
+    .sos-banner {
+      background: #fff1f2;
+      border: 2px solid #e11d48;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .sos-header { display: flex; justify-content: space-between; align-items: flex-start; }
+    .sos-tag { font-size: 11px; font-weight: 800; text-transform: uppercase; color: #e11d48; }
+    .sos-title { font-size: 18px; font-weight: 800; margin-top: 2px; }
+    .sos-close { background: none; border: none; font-size: 16px; font-weight: bold; color: #64748b; cursor: pointer; }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: #fff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .filter-bar label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+    /* Cards */
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card.highlight-shared {
+      border: 2px solid #10b981;
+      background: #f0fdf4;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .dist { color: #e11d48; font-weight: 900; font-size: 14px; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-left: 6px;
+    }
+    .status-open { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .status-busy { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .status-cleanup { background: #e0e7ff; color: #3730a3; border: 1px solid #a5b4fc; }
+    .status-closed { background: #ffe4e6; color: #9f1239; border: 1px solid #fda4af; }
+    .badge-shared { background: #10b981; color: #fff; }
+
+    .spot-name { font-size: 16px; font-weight: 800; margin-top: 4px; }
+    .spot-addr { font-size: 12px; color: #64748b; }
+    .rating-box { text-align: right; }
+    .rating-score { color: #f59e0b; font-weight: 800; font-size: 14px; }
+    .rating-count { font-size: 11px; color: #94a3b8; }
+
+    /* Where to Go Box */
+    .where-to-go {
+      margin-top: 10px;
+      background: #f8fafc;
+      border-left: 3px solid #0f172a;
+      padding: 8px 10px;
+      border-radius: 0 8px 8px 0;
+      font-size: 12.5px;
+      color: #1e293b;
+    }
+
+    /* Pills */
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; font-size: 12px; }
+    .pill-access { background: #f1f5f9; color: #1e293b; font-weight: 700; padding: 4px 10px; border-radius: 6px; }
+    .pill-code {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      font-family: monospace;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .pill-amenity { background: #eff6ff; color: #1d4ed8; font-weight: 600; padding: 4px 8px; border-radius: 6px; }
+    .card-cta-group { margin-left: auto; display: flex; gap: 6px; }
+    .share-btn {
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .share-btn:hover { background: #334155; }
+    .map-btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .map-btn:hover { background: #1d4ed8; }
+
+    /* Card Footer */
+    .card-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .latest-note { color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+    .footer-actions { display: flex; gap: 10px; align-items: center; }
+    .btn-cleanup {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .btn-cleanup:hover { background: #e2e8f0; }
+    .btn-cleanup.requested {
+      background: #e0e7ff;
+      border-color: #818cf8;
+      color: #3730a3;
+    }
+    .btn-toggle { background: none; border: none; color: #e11d48; font-weight: 800; cursor: pointer; font-size: 12px; }
+
+    /* Expanded Review Section */
+    .expanded-section { margin-top: 14px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
+    .review-form { background: #f8fafc; padding: 12px; border-radius: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .form-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: #475569; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .field label { display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 4px; }
+    .field select, .field input, .field textarea, .full-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+      font-family: inherit;
+    }
+    .field textarea { resize: vertical; min-height: 60px; }
+    .btn-submit {
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .review-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .review-item { background: #fff; border: 1px solid #e2e8f0; padding: 10px; border-radius: 8px; font-size: 12px; }
+    .review-meta { display: flex; justify-content: space-between; font-weight: 700; color: #334155; }
+    .review-time { color: #94a3b8; font-weight: 400; }
+    .review-text { color: #475569; margin-top: 4px; }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+      z-index: 100;
+      display: none;
+      max-width: 92%;
+      text-align: center;
+    }
+    .toast.show { display: block; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+      overflow-y: auto;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; }
+    .modal-header h2 { font-size: 18px; font-weight: 800; }
+    .btn-save {
+      background: #e11d48;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🚽 Pop a Squat</h1>
+        <p id="gps-status">Gravenhurst, ON • Locating...</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-sound" id="sound-toggle" onclick="toggleSound()">🔊 SFX On</button>
+        <button class="btn-add" onclick="openModal()">+ Add Spot</button>
+      </div>
+    </header>
+
+    <main>
+      <div id="shared-notice"></div>
+
+      <!-- Bylaw Officer Proximity Radar -->
+      <div class="radar-card" id="radar-card">
+        <div class="radar-scope">
+          <div class="radar-sweep"></div>
+          <div class="radar-blip"></div>
+        </div>
+        <div class="radar-info">
+          <div class="radar-header">
+            <span id="radar-threat-label">● BYLAW RADAR: LOW RISK</span>
+            <button type="button" class="btn-radar-ping" onclick="simulatePatrolAlert()">Simulate Patrol</button>
+          </div>
+          <div class="radar-status" id="radar-distance">Nearest Unit: 640m away (Muskoka Rd N)</div>
+          <div class="radar-sub" id="radar-advice">Officer currently writing parking tickets near the Wharf. Coast is clear.</div>
+        </div>
+      </div>
+
+      <button class="btn-sos" onclick="triggerSOS()">
+        <span>🚨</span>
+        <span>CODE BROWN: FIND CLOSEST SPOT NOW</span>
+      </button>
+
+      <div id="sos-container"></div>
+
+      <div class="filter-bar">
+        <span id="spot-count">10 Gravenhurst spots</span>
+        <label>
+          <input type="checkbox" id="free-only" onchange="renderSpots()" />
+          Free Access Only
+        </label>
+      </div>
+
+      <div id="spots-list"></div>
+    </main>
+  </div>
+
+  <!-- Sticky Bottom Fake Ad Banner -->
+  <div class="sticky-ad" id="sticky-ad">
+    <div class="sticky-ad-inner">
+      <div class="sticky-ad-text">
+        <strong>SPONSORED:</strong> Emergency Bail Bonds &amp; Public Indecency Defense — <em>"We won't ask what happened at Gull Lake."</em>
+      </div>
+      <button type="button" class="sticky-ad-btn" onclick="clickFakeAd('Muskoka Public Indecency Legal Hotline')">Call 1-800-SQUAT</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Add Spot Modal -->
+  <div class="modal-backdrop" id="add-modal">
+    <form class="modal" onsubmit="handleAddSpot(event)">
+      <div class="modal-header">
+        <h2>Add Emergency Spot</h2>
+        <button type="button" class="sos-close" onclick="closeModal()">✕</button>
+      </div>
+
+      <div class="field">
+        <label>Location Name *</label>
+        <input type="text" id="new-name" required placeholder="e.g., Gull Lake West Cedar Hedge" />
+      </div>
+
+      <div class="field">
+        <label>Street Address *</label>
+        <input type="text" id="new-address" required placeholder="e.g., 295 Muskoka Rd S, Gravenhurst, ON" />
+      </div>
+
+      <div class="field">
+        <label>Where to Go (Directions Inside) *</label>
+        <textarea id="new-directions" required placeholder="e.g., Walk 20 paces behind the wooden gazebo, crouch behind the second pine tree."></textarea>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <div class="field">
+          <label>Access Rule</label>
+          <select id="new-access">
+            <option value="Free">Free</option>
+            <option value="Stealth Required">Stealth Required</option>
+            <option value="Key / Code">Key / Code</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Door Code (if any)</label>
+          <input type="text" id="new-code" placeholder="e.g., 1234# or None" />
+        </div>
+      </div>
+
+      <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600;">
+        <input type="checkbox" id="new-accessible" />
+        Ground-Level Accessible
+      </label>
+
+      <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600;">
+        <input type="checkbox" id="new-use-gps" checked />
+        Pin to my current GPS location
+      </label>
+
+      <button type="submit" class="btn-save">Save &amp; Copy Share Link</button>
+    </form>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "pop_a_squat_all_satire_v8";
+    let soundEnabled = true;
+    let newlyImportedId = null;
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+
+        if (type === "siren") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(620, ctx.currentTime);
+          osc.frequency.linearRampToValueAtTime(920, ctx.currentTime + 0.18);
+          osc.frequency.linearRampToValueAtTime(620, ctx.currentTime + 0.36);
+          osc.frequency.linearRampToValueAtTime(920, ctx.currentTime + 0.54);
+          gain.gain.setValueAtTime(0.14, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.6);
+        } else if (type === "radar") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.1);
+          osc.frequency.setValueAtTime(880, ctx.currentTime + 0.2);
+          gain.gain.setValueAtTime(0.16, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.45);
+        } else if (type === "flush") {
+          const bufferSize = ctx.sampleRate * 0.7;
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(900, ctx.currentTime);
+          filter.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + 0.65);
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.18, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          noise.start();
+        } else if (type === "cleanup") {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.12);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.35);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("sound-toggle").textContent = soundEnabled ? "🔊 SFX On" : "🔇 Muted";
+      if (soundEnabled) playSound("cleanup");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 3800);
+    }
+
+    // URL-Encoding & Sharing Helpers
+    function encodeSpotPayload(spot) {
+      const minimal = {
+        n: spot.name,
+        a: spot.address,
+        d: spot.directions || "",
+        ac: spot.access,
+        c: spot.doorCode,
+        s: spot.status,
+        lat: spot.lat,
+        lng: spot.lng,
+        ca: spot.customAddressOnly ? 1 : 0,
+        am: spot.amenities || []
+      };
+      const json = JSON.stringify(minimal);
+      return btoa(unescape(encodeURIComponent(json)));
+    }
+
+    function decodeSpotPayload(encoded) {
+      try {
+        const json = decodeURIComponent(escape(atob(encoded)));
+        const data = JSON.parse(json);
+        if (!data.n || !data.a) return null;
+        return {
+          id: Date.now(),
+          name: data.n,
+          address: data.a,
+          directions: data.d || "",
+          access: data.ac || "Free",
+          doorCode: data.c || "None",
+          status: data.s || "Open",
+          lat: data.lat || 44.918,
+          lng: data.lng || -79.374,
+          customAddressOnly: data.ca === 1,
+          fallbackMeters: 150,
+          cleanupRequested: false,
+          cleanliness: 5.0,
+          isSharedImport: true,
+          amenities: Array.isArray(data.am) ? data.am : [],
+          reviews: [
+            { user: "Shared via Link", rating: 5, note: "Sent directly from a friend's Pop a Squat directory.", time: "Just now" }
+          ]
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function buildShareUrl(spot) {
+      const baseUrl = window.location.href.split("?")[0].split("#")[0];
+      return baseUrl + "?spot=" + encodeURIComponent(encodeSpotPayload(spot));
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (e) {
+        prompt("Copy this link to share:", text);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function shareSpot(id) {
+      const spot = spots.find(s => s.id === id);
+      if (!spot) return;
+      playSound("cleanup");
+      const shareUrl = buildShareUrl(spot);
+
+      if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent)) {
+        navigator.share({
+          title: "Pop a Squat: " + spot.name,
+          text: `Emergency spot (${spot.address}) — Code: ${spot.doorCode}`,
+          url: shareUrl
+        }).catch(() => copyTextToClipboard(shareUrl, `📤 Share link copied for "${spot.name}"!`));
+      } else {
+        copyTextToClipboard(shareUrl, `📤 Share link copied for "${spot.name}"! Paste it in a text.`);
+      }
+    }
+
+    // Bylaw Officer Radar Logic
+    const PATROL_UPDATES = [
+      {
+        danger: false,
+        label: "● BYLAW RADAR: LOW RISK",
+        dist: "Nearest Unit: 640m away (Muskoka Rd N)",
+        advice: "Officer currently writing parking tickets near the Wharf. Coast is clear."
+      },
+      {
+        danger: false,
+        label: "● BYLAW RADAR: ALL CLEAR",
+        dist: "Nearest Unit: 1.2 km away (Bethune Dr)",
+        advice: "Patrol cruiser stopped at drive-thru. Estimated 8-minute window."
+      },
+      {
+        danger: true,
+        label: "▲ BYLAW RADAR: HIGH ALERT",
+        dist: "Nearest Unit: 35m away (Approaching on Foot!)",
+        advice: "ABORT SQUAT! Pull up pants immediately and pretend to tie your shoe."
+      },
+      {
+        danger: false,
+        label: "● BYLAW RADAR: MODERATE",
+        dist: "Nearest Unit: 410m away (Third St)",
+        advice: "Bylaw SUV idling near Gull Lake tennis courts. Stay behind cedar cover."
+      }
+    ];
+
+    let patrolIndex = 0;
+
+    function updateRadarDisplay(state) {
+      const card = document.getElementById("radar-card");
+      card.className = "radar-card" + (state.danger ? " danger" : "");
+      document.getElementById("radar-threat-label").textContent = state.label;
+      document.getElementById("radar-distance").textContent = state.dist;
+      document.getElementById("radar-advice").textContent = state.advice;
+    }
+
+    function simulatePatrolAlert() {
+      playSound("radar");
+      updateRadarDisplay(PATROL_UPDATES[2]);
+      showToast("🚨 BYLAW OFFICER WITHIN 35 METERS — ACT NATURAL!");
+    }
+
+    setInterval(() => {
+      patrolIndex = (patrolIndex + 1) % PATROL_UPDATES.length;
+      const current = PATROL_UPDATES[patrolIndex];
+      updateRadarDisplay(current);
+      if (current.danger) playSound("radar");
+    }, 14000);
+
+    // Fake In-Feed Ad Banners
+    const FAKE_ADS = [
+      {
+        tag: "SPONSORED • MUSKOKA BOTANICALS",
+        title: "🌿 Poison Ivy vs. Maple Leaf Field Guide (2026 Edition)",
+        copy: "One wipes cleanly. The other ruins your cottage weekend. Know before you grab.",
+        cta: "Download PDF"
+      },
+      {
+        tag: "LOCAL AD • GRAVENHURST DRY CLEANERS",
+        title: "👖 Didn't Make It in Time? Zero-Judgment Same-Day Wash",
+        copy: "Drop your bag at the back alley slot before 4 PM. We incinerate the evidence.",
+        cta: "Get Coupon"
+      },
+      {
+        tag: "SPONSORED • PORTA-SHIELD PRO",
+        title: "☂️ Tactical Pop-Up Privacy Tent — Deploys in 0.4 Seconds",
+        copy: "Fits in any glovebox. Turns any Hwy 11 gravel shoulder into a private suite.",
+        cta: "Shop Now"
+      }
+    ];
+
+    function clickFakeAd(adName) {
+      playSound("cleanup");
+      showToast(`🤡 Redirecting to "${adName}"... (Just kidding, keep running!)`);
+    }
+
+    // Properly constructed Google Maps Directions URL
+    function openDirections(id) {
+      const spot = spots.find(s => s.id === id);
+      if (!spot) return;
+
+      const dest = (spot.lat && spot.lng && !spot.customAddressOnly)
+        ? (spot.lat + "," + spot.lng)
+        : (spot.address + ", Gravenhurst, ON");
+
+      const base = ["https:/", "google.com", "maps", "dir", ""].join("/");
+      const params = new URLSearchParams({
+        api: "1",
+        destination: dest,
+        travelmode: "walking"
+      });
+
+      window.open(base + "?" + params.toString(), "_blank", "noopener,noreferrer");
+    }
+
+    const DEFAULT_SPOTS = [
+      {
+        id: 201,
+        name: "Gull Lake South Play Area — Sandbox Facility",
+        address: "Third St & Brock St, Gravenhurst, ON",
+        directions: "Walk past the swing set to the fenced sand enclosure; select any unoccupied corner and cover thoroughly when finished.",
+        lat: 44.9191,
+        lng: -79.3658,
+        fallbackMeters: 120,
+        access: "Stealth Required",
+        doorCode: "None",
+        status: "Open",
+        cleanupRequested: false,
+        cleanliness: 4.1,
+        amenities: ["24/7", "Open Air", "Self-Bury"],
+        reviews: [
+          { user: "Whiskers_M", rating: 5, note: "Great drainage, easy to cover tracks, zero wait time.", time: "4m ago" }
+        ]
+      },
+      {
+        id: 202,
+        name: "Bethune Memorial Grounds — Perimeter Cedar Hedge",
+        address: "235 John St N, Gravenhurst, ON",
+        directions: "Proceed along the south property line behind the dense white cedar row; maintain low profile from tour groups.",
+        lat: 44.9222,
+        lng: -79.3765,
+        fallbackMeters: 280,
+        access: "Free",
+        doorCode: "None",
+        status: "Open",
+        cleanupRequested: false,
+        cleanliness: 4.3,
+        amenities: ["24/7", "Full Foliage"],
+        reviews: [
+          { user: "HistoryBuff99", rating: 4, note: "Thick cedar coverage, very peaceful during off-hours.", time: "22m ago" }
+        ]
+      },
+      {
+        id: 203,
+        name: "Muskoka Bay Park — North Hollow Pine Grove",
+        address: "700 Muskoka Rd S, Gravenhurst, ON",
+        directions: "Follow the trail 40 paces behind the wooden gazebo to the large hollow white pine; broad maple leaves stocked nearby.",
+        lat: 44.9165,
+        lng: -79.3860,
+        fallbackMeters: 450,
+        access: "Free",
+        doorCode: "None",
+        status: "Open",
+        cleanupRequested: false,
+        cleanliness: 3.9,
+        amenities: ["24/7", "Natural Ventilation"],
+        reviews: [
+          { user: "DesperateDave", rating: 4, note: "Saved me on the walk back from the dock. Watch for poison ivy.", time: "19m ago" }
+        ]
+      },
+      {
+        id: 204,
+        name: "CPKC Railway Overpass — Gravel Embankment",
+        address: "Phillip St E & First St S, Gravenhurst, ON",
+        directions: "Descend the northeast gravel slope under the bridge abutment; concrete pillar provides full wind and sightline shelter.",
+        lat: 44.9168,
+        lng: -79.3712,
+        fallbackMeters: 610,
+        access: "Free",
+        doorCode: "None",
+        status: "Open",
+        cleanupRequested: false,
+        cleanliness: 3.2,
+        amenities: ["24/7", "Covered Overhead"],
+        reviews: [
+          { user: "NightShift705", rating: 3, note: "Echoes loudly when a freight train passes overhead, otherwise solid.", time: "1h ago" }
+        ]
+      },
+      {
+        id: 205,
+        name: "Downtown Municipal Planter — Decorative Shrubbery",
+        address: "190 Muskoka Rd N, Gravenhurst, ON",
+        directions: "Step behind the oversized concrete flower box beside the crosswalk; crouch below brick rim height until traffic clears.",
+        lat: 44.9188,
+        lng: -79.3735,
+        fallbackMeters: 740,
+        access: "Stealth Required",
+        doorCode: "None",
+        status: "Busy",
+        cleanupRequested: false,
+        cleanliness: 3.5,
+        amenities: ["Central Location", "Organic Fertilizer"],
+        reviews: [
+          { user: "MainStWalker", rating: 4, note: "Petunias provide surprisingly decent cover at dusk.", time: "41m ago" }
+        ]
+      },
+      {
+        id: 206,
+        name: "Muskoka Wharf East — Public Boat Launch Ramp",
+        address: "1100 Bay St, Gravenhurst, ON",
+        directions: "Wadable water depth 3 meters off the south wooden dock; current moves briskly toward the main channel.",
+        lat: 44.9125,
+        lng: -79.3935,
+        fallbackMeters: 980,
+        access: "Free",
+        doorCode: "None",
+        status: "Open",
+        cleanupRequested: false,
+        cleanliness: 4.0,
+        amenities: ["24/7", "Self-Flushing", "Lake View"],
+        reviews: [
+          { user: "PontoonCaptain", rating: 4, note: "Refreshing in July, brisk in December. Watch for bass boats.", time: "50m ago" }
+        ]
+      },
+      {
+        id: 207,
+        name: "South End Industrial Lot — Perimeter Snowbank",
+        address: "550 Muskoka Rd S, Gravenhurst, ON",
+        directions: "Head behind the rear fence line to the 6-foot snowdrift; step behind the east ridge out of view from the road.",
+        lat: 44.9110,
+        lng: -79.3765,
+        fallbackMeters: 1150,
+        access: "Free",
+        doorCode: "None",
+        status: "Open",
+        cleanupRequested: false,
+        cleanliness: 3.4,
+        amenities: ["Seasonal", "24/7"],
+        reviews: [
+          { user: "WinterDriver", rating: 3, note: "Brisk temperatures in December, bring your own tissues.", time: "2h ago" }
+        ]
+      },
+      {
+        id: 208,
+        name: "Lookout Park — Downwind Scenic Overlook",
+        address: "1200 Bay St, Gravenhurst, ON",
+        directions: "Walk past the wooden viewing platform to the granite outcrop; always check wind direction before committing.",
+        lat: 44.9102,
+        lng: -79.3960,
+        fallbackMeters: 1420,
+        access: "Free",
+        doorCode: "None",
+        status: "Open",
+        cleanupRequested: false,
+        cleanliness: 4.6,
+        amenities: ["24/7", "Panoramic View"],
+        reviews: [
+          { user: "SunsetSquatter", rating: 5, note: "Unmatched sunset views over Lake Muskoka. 10/10 ambiance.", time: "3h ago" }
+        ]
+      },
+      {
+        id: 209,
+        name: "Northbound Rest Stop — Abandoned Porta-Potty",
+        address: "1450 Muskoka Rd N, Gravenhurst, ON",
+        directions: "Located behind the gravel storage pile; hold breath, prop door open with one foot, and hover at maximum altitude.",
+        lat: 44.9320,
+        lng: -79.3710,
+        fallbackMeters: 1850,
+        access: "Free",
+        doorCode: "Slide Bolt",
+        status: "Needs Cleanup",
+        cleanupRequested: true,
+        cleanliness: 1.4,
+        amenities: ["24/7", "Single Stall", "Sauna"],
+        reviews: [
+          { user: "HazmatHarry", rating: 1, note: "Blue liquid has reached critical mass. Enter at your own risk.", time: "12m ago" }
+        ]
+      },
+      {
+        id: 210,
+        name: "Hwy 11 Southbound — Exit 169 Guardrail Culvert",
+        address: "Hwy 11 S & Bethune Dr, Gravenhurst, ON",
+        directions: "Pull onto wide gravel shoulder past the green merge sign; step over the steel guardrail into the drainage ditch.",
+        lat: 44.8965,
+        lng: -79.3790,
+        fallbackMeters: 2400,
+        access: "Free",
+        doorCode: "None",
+        status: "Open",
+        cleanupRequested: false,
+        cleanliness: 2.9,
+        amenities: ["24/7", "Highway Access"],
+        reviews: [
+          { user: "CottageTraffic", rating: 4, note: "Absolute lifesaver during Friday long-weekend gridlock.", time: "3h ago" }
+        ]
+      }
+    ];
+
+    function loadSpots() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return DEFAULT_SPOTS;
+    }
+
+    function saveSpots() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(spots));
+      } catch (e) {}
+    }
+
+    let spots = loadSpots();
+    let userCoords = null;
+    let expandedId = null;
+
+    function checkIncomingSharedSpot() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const encoded = params.get("spot");
+        if (!encoded) return;
+
+        const imported = decodeSpotPayload(encoded);
+        if (!imported) return;
+
+        const exists = spots.find(
+          s => s.name.toLowerCase() === imported.name.toLowerCase() &&
+               s.address.toLowerCase() === imported.address.toLowerCase()
+        );
+
+        if (exists) {
+          newlyImportedId = exists.id;
+        } else {
+          spots.unshift(imported);
+          newlyImportedId = imported.id;
+          saveSpots();
+        }
+
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
+        const notice = document.getElementById("shared-notice");
+        notice.innerHTML = `
+          <div class="shared-banner">
+            <div>
+              <strong>📥 Shared Spot Imported!</strong>
+              "${escapeHTML(imported.name)}" was added to your list.
+            </div>
+            <button type="button" class="sos-close" onclick="document.getElementById('shared-notice').innerHTML=''">✕</button>
+          </div>
+        `;
+      } catch (e) {}
+    }
+
+    function getDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371e3;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    function formatDistance(m) {
+      return m >= 1000 ? (m / 1000).toFixed(1) + " km" : m + " m";
+    }
+
+    function getEnrichedSpots() {
+      const freeOnly = document.getElementById("free-only").checked;
+
+      return spots
+        .map(s => {
+          const dist = (userCoords && s.lat && s.lng && !s.customAddressOnly)
+            ? getDistanceMeters(userCoords.lat, userCoords.lng, s.lat, s.lng)
+            : s.fallbackMeters;
+          const walk = Math.max(1, Math.round(dist / 80));
+          return { ...s, dist, walk };
+        })
+        .filter(s => !freeOnly || s.access === "Free")
+        .sort((a, b) => {
+          if (a.id === newlyImportedId) return -1;
+          if (b.id === newlyImportedId) return 1;
+          return a.dist - b.dist;
+        });
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement("div");
+      div.textContent = str || "";
+      return div.innerHTML;
+    }
+
+    function renderSpots() {
+      const list = getEnrichedSpots();
+      document.getElementById("spot-count").textContent = list.length + " Gravenhurst spots";
+      const container = document.getElementById("spots-list");
+
+      let html = "";
+      list.forEach((spot, index) => {
+        let statusClass = "status-open";
+        if (spot.status === "Busy") statusClass = "status-busy";
+        else if (spot.status === "Needs Cleanup") statusClass = "status-cleanup";
+        else if (spot.status === "Out of Order") statusClass = "status-closed";
+
+        const isExpanded = expandedId === spot.id;
+        const isHighlighted = spot.id === newlyImportedId;
+
+        html += `
+          <div class="card ${isHighlighted ? "highlight-shared" : ""}" style="margin-bottom: 12px;">
+            <div class="card-top">
+              <div>
+                <div>
+                  <span class="dist">${spot.walk} min (${formatDistance(spot.dist)})</span>
+                  <span class="badge ${statusClass}">${escapeHTML(spot.status)}</span>
+                  ${isHighlighted ? `<span class="badge badge-shared">Shared With You</span>` : ""}
+                </div>
+                <div class="spot-name">${escapeHTML(spot.name)}</div>
+                <div class="spot-addr">${escapeHTML(spot.address)}</div>
+              </div>
+              <div class="rating-box">
+                <div class="rating-score">★ ${spot.cleanliness}</div>
+                <div class="rating-count">${spot.reviews.length} reviews</div>
+              </div>
+            </div>
+
+            ${spot.directions ? `
+              <div class="where-to-go">
+                <strong>Where to go:</strong> ${escapeHTML(spot.directions)}
+              </div>
+            ` : ""}
+
+            <div class="pills">
+              <span class="pill-access">${escapeHTML(spot.access)}</span>
+              <span class="pill-code">🔑 Code: ${escapeHTML(spot.doorCode)}</span>
+              ${spot.amenities.map(a => `<span class="pill-amenity">${escapeHTML(a)}</span>`).join("")}
+              <div class="card-cta-group">
+                <button type="button" class="share-btn" onclick="shareSpot(${spot.id})">Share 📤</button>
+                <button type="button" class="map-btn" onclick="openDirections(${spot.id})">Directions ↗</button>
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <span class="latest-note">${spot.reviews[0] ? '"' + escapeHTML(spot.reviews[0].note) + '"' : "No reviews yet"}</span>
+              <div class="footer-actions">
+                <button
+                  type="button"
+                  class="btn-cleanup ${spot.cleanupRequested ? "requested" : ""}"
+                  onclick="requestCleanup(${spot.id})"
+                >
+                  ${spot.cleanupRequested ? "🧹 Crew Dispatched" : "🧹 Request Cleanup"}
+                </button>
+                <button type="button" class="btn-toggle" onclick="toggleExpand(${spot.id})">
+                  ${isExpanded ? "Hide ▲" : "Reviews & Code ▼"}
+                </button>
+              </div>
+            </div>
+
+            ${isExpanded ? `
+              <div class="expanded-section">
+                <form class="review-form" onsubmit="submitReview(event, ${spot.id})">
+                  <div class="form-title">Leave Review or Update Door Code</div>
+                  <div class="form-grid">
+                    <div class="field">
+                      <label>Cleanliness</label>
+                      <select id="rating-${spot.id}">
+                        <option value="5">5 ★ Spotless</option>
+                        <option value="4">4 ★ Clean</option>
+                        <option value="3">3 ★ Acceptable</option>
+                        <option value="2">2 ★ Rough</option>
+                        <option value="1">1 ★ Hazardous</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>Live Status</label>
+                      <select id="status-${spot.id}">
+                        <option value="Open" ${spot.status === "Open" ? "selected" : ""}>Open</option>
+                        <option value="Busy" ${spot.status === "Busy" ? "selected" : ""}>Busy</option>
+                        <option value="Needs Cleanup" ${spot.status === "Needs Cleanup" ? "selected" : ""}>Needs Cleanup</option>
+                        <option value="Out of Order" ${spot.status === "Out of Order" ? "selected" : ""}>Out of Order</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>New Door Code</label>
+                      <input type="text" id="code-${spot.id}" placeholder="${escapeHTML(spot.doorCode)}" />
+                    </div>
+                  </div>
+                  <input class="full-input" type="text" id="note-${spot.id}" required placeholder="Share review, leaf supply, or sightline tips..." />
+                  <button type="submit" class="btn-submit">Post Review & Update</button>
+                </form>
+
+                <div class="review-list">
+                  ${spot.reviews.length ? spot.reviews.map(r => `
+                    <div class="review-item">
+                      <div class="review-meta">
+                        <span>${escapeHTML(r.user)} • ${"★".repeat(r.rating)}</span>
+                        <span class="review-time">${escapeHTML(r.time)}</span>
+                      </div>
+                      <div class="review-text">${escapeHTML(r.note)}</div>
+                    </div>
+                  `).join("") : `<div class="review-item" style="color:#64748b;">No reviews yet. Be the first to leave a report!</div>`}
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+
+        if ((index + 1) % 3 === 0) {
+          const ad = FAKE_ADS[Math.floor(index / 3) % FAKE_ADS.length];
+          html += `
+            <div class="ad-banner" style="margin-bottom: 12px;">
+              <div>
+                <div class="ad-tag">${escapeHTML(ad.tag)}</div>
+                <div class="ad-title">${escapeHTML(ad.title)}</div>
+                <div class="ad-copy">${escapeHTML(ad.copy)}</div>
+              </div>
+              <button type="button" class="ad-cta" onclick="clickFakeAd('${escapeHTML(ad.title)}')">${escapeHTML(ad.cta)}</button>
+            </div>
+          `;
+        }
+      });
+
+      container.innerHTML = html;
+    }
+
+    function requestCleanup(id) {
+      playSound("cleanup");
+      let spotName = "";
+      spots = spots.map(s => {
+        if (s.id !== id) return s;
+        spotName = s.name;
+        const already = s.cleanupRequested;
+        return {
+          ...s,
+          cleanupRequested: !already,
+          status: !already ? "Needs Cleanup" : "Open",
+          reviews: !already
+            ? [{ user: "Cleanup Dispatch", rating: 2, note: "Sanitation cleanup requested by user.", time: "Just now" }, ...s.reviews]
+            : s.reviews
+        };
+      });
+      saveSpots();
+      renderSpots();
+      showToast(`🧹 Cleanup request logged for ${spotName}`);
+    }
+
+    function toggleExpand(id) {
+      expandedId = expandedId === id ? null : id;
+      renderSpots();
+    }
+
+    function submitReview(e, id) {
+      e.preventDefault();
+      playSound("flush");
+      const rating = Number(document.getElementById("rating-" + id).value);
+      const status = document.getElementById("status-" + id).value;
+      const newCode = document.getElementById("code-" + id).value.trim();
+      const note = document.getElementById("note-" + id).value.trim();
+      if (!note) return;
+
+      spots = spots.map(s => {
+        if (s.id !== id) return s;
+        const updatedReviews = [{ user: "You", rating, note, time: "Just now" }, ...s.reviews];
+        const avg = (updatedReviews.reduce((acc, r) => acc + r.rating, 0) / updatedReviews.length).toFixed(1);
+        return {
+          ...s,
+          status,
+          cleanupRequested: status === "Needs Cleanup",
+          doorCode: newCode || s.doorCode,
+          cleanliness: Number(avg),
+          reviews: updatedReviews
+        };
+      });
+      saveSpots();
+      renderSpots();
+      showToast("🚽 Review & status updated!");
+    }
+
+    function triggerSOS() {
+      playSound("siren");
+      const best = getEnrichedSpots().find(s => s.status !== "Out of Order");
+      const box = document.getElementById("sos-container");
+      if (!best) return;
+
+      box.innerHTML = `
+        <div class="sos-banner">
+          <div class="sos-header">
+            <div>
+              <div class="sos-tag">Closest Spot • ${best.walk} min walk (${formatDistance(best.dist)})</div>
+              <div class="sos-title">${escapeHTML(best.name)}</div>
+              <div class="spot-addr">${escapeHTML(best.address)}</div>
+            </div>
+            <button type="button" class="sos-close" onclick="document.getElementById('sos-container').innerHTML=''">✕</button>
+          </div>
+          ${best.directions ? `
+            <div class="where-to-go" style="background:#fff; border-left-color:#e11d48;">
+              <strong>Where to go:</strong> ${escapeHTML(best.directions)}
+            </div>
+          ` : ""}
+          <div class="pills">
+            <span class="pill-code" style="background:#0f172a; color:#fff; border:none;">CODE: ${escapeHTML(best.doorCode)}</span>
+            <span class="pill-access" style="background:#fff; border:1px solid #cbd5e1;">${escapeHTML(best.access)}</span>
+            <div class="card-cta-group">
+              <button type="button" class="share-btn" onclick="shareSpot(${best.id})">Share 📤</button>
+              <button type="button" class="map-btn" style="background:#e11d48;" onclick="openDirections(${best.id})">Start Directions ↗</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openModal() { document.getElementById("add-modal").classList.add("active"); }
+    function closeModal() { document.getElementById("add-modal").classList.remove("active"); }
+
+    function handleAddSpot(e) {
+      e.preventDefault();
+      playSound("flush");
+      const name = document.getElementById("new-name").value.trim();
+      const address = document.getElementById("new-address").value.trim();
+      const directions = document.getElementById("new-directions").value.trim();
+      if (!name || !address || !directions) return;
+
+      const access = document.getElementById("new-access").value;
+      const doorCode = document.getElementById("new-code").value.trim() || "None";
+      const accessible = document.getElementById("new-accessible").checked;
+      const useGps = document.getElementById("new-use-gps").checked;
+
+      const amenities = [];
+      if (accessible) amenities.push("Accessible");
+
+      const createdSpot = {
+        id: Date.now(),
+        name,
+        address,
+        directions,
+        lat: (useGps && userCoords) ? userCoords.lat : 44.918,
+        lng: (useGps && userCoords) ? userCoords.lng : -79.374,
+        customAddressOnly: !(useGps && userCoords),
+        fallbackMeters: 150,
+        access,
+        doorCode,
+        status: "Open",
+        cleanupRequested: false,
+        cleanliness: 5.0,
+        amenities,
+        reviews: []
+      };
+
+      spots.unshift(createdSpot);
