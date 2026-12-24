@@ -233,9 +233,9 @@
     }
 
  function getMapUrl(s) {
-  var hasCoords = !s.noCoords && typeof s.lat === "number" && typeof s.lng === "number";
+  var hasCoords = !s.noCoords && s.lat != null && s.lng != null && !isNaN(Number(s.lat));
   var dest = hasCoords
-    ? (s.lat + "," + s.lng)
+    ? encodeURIComponent(s.lat + ", " + s.lng)
     : encodeURIComponent((s.address || s.name || "") + ", Gravenhurst, ON");
 
   var base = ["https:/", "google.com", "maps", "dir", ""].join("/");
